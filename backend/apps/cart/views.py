@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from rest_framework import generics, permissions, status, viewsets
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -54,7 +56,7 @@ class ApplyCouponView(APIView):
         serializer.is_valid(raise_exception=True)
 
         cart = get_or_create_cart(request.user)
-        subtotal = sum((item.line_total for item in cart.items.all()), start=0)
+        subtotal = sum((item.line_total for item in cart.items.all()), start=Decimal("0.00"))
 
         coupon, discount = validate_and_price_coupon(serializer.validated_data["code"], request.user, subtotal)
 

@@ -36,10 +36,13 @@ def health_check_db(request):
 
     We let exceptions bubble out as a 500; Render's health check then
     marks the instance unhealthy until the DB is reachable again."""
-    with connection.cursor() as cur:
-        cur.execute("SELECT 1")
-        cur.fetchone()
-    return JsonResponse({"status": "ok", "db": "ok"})
+    try:
+        with connection.cursor() as cur:
+            cur.execute("SELECT 1")
+            cur.fetchone()
+        return JsonResponse({"status": "ok", "db": "ok"})
+    except Exception:
+        return JsonResponse({"status": "error", "db": "down"}, status=503)
 
 
 urlpatterns = [
